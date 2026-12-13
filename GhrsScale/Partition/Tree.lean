@@ -7,10 +7,12 @@
 import GhrsScale.Core.Disposition
 import GhrsScale.Core.Verdict
 
+universe u
+
 namespace GhrsScale
 
 /-- A finite partition tree indexed by the region it represents. -/
-inductive PartitionTree {X : Type*} : Set X → Type
+inductive PartitionTree {X : Type u} : Set X → Type (u + 1)
   | leaf {B : Set X} (disposition : Disposition) :
       PartitionTree B
   | split {B L R : Set X}
