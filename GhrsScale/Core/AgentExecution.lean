@@ -1,3 +1,5 @@
+import GhrsScale.Core.Verdict
+
 /-!
   GHRS-SCALE Agent Execution Contract v1.
 
@@ -6,7 +8,7 @@
   Cryptographic digest verification and external identity/authentication remain
   CAL/runtime responsibilities; Lean models their required presence and policy.
 -/
-import GhrsScale.Core.Verdict
+
 
 namespace GhrsScale
 
