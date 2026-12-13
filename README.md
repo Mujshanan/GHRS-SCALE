@@ -1,2 +1,63 @@
 # GHRS-SCALE
-Formal optimization, partition refinement, certification contracts and Lean proofs
+
+Formal specification and Lean proofs for a fail-closed, resource-bounded certification and refinement controller for engineering design domains.
+
+## Repository responsibilities
+
+GHRS-SCALE owns the mathematical controller specification:
+
+- `PASS`, `FAIL`, and `ABSTAIN` verdict semantics;
+- sound enclosure contracts over continuous design regions;
+- proof-carrying partition trees and exact domain coverage;
+- fail-first refinement and finite resource budgets;
+- sound aggregation of terminal dispositions;
+- abstract execution traces and refinement invariants.
+
+It does not own engineering solvers, evidence lifecycle management, or application orchestration.
+
+## System boundaries
+
+| Repository / component | Responsibility |
+|---|---|
+| GHRS-SCALE | Formal certification, gates, partition refinement, and proofs |
+| CAL | Independent evidence verification and assurance lifecycle |
+| CAL / ASTT | Assurance-state transitions, dependency tracking, and invalidation |
+| CAL / CTR | Certified reuse, correction, reset, and refusal decisions |
+| MovingSpace | Moving finite-element spaces, parametric FEM, and sensitivity research |
+| Tessera | Agents, workflows, adapters, solver orchestration, and engineering UI |
+
+CAL must independently validate evidence produced under GHRS-SCALE contracts. It must not trust a producer merely because it emits a certificate. ASTT and CTR are CAL modules, not separate repositories.
+
+## Fail-closed semantics
+
+- `PASS` requires sound evidence establishing every required constraint over the entire certified region.
+- `FAIL` requires a valid violating witness or a separately justified whole-region violation certificate. A single point witness does not prove an entire box infeasible.
+- `ABSTAIN` is mandatory when evidence is missing, invalid, out of scope, or budget-limited.
+- Unresolved partition leaves cannot be silently discarded or interpreted as PASS.
+- Every refinement must preserve exact coverage of the root domain.
+
+The verdict precedence is `ABSTAIN > FAIL > PASS`. This is reporting precedence, not a statement that ABSTAIN means the design is unsafe.
+
+## Formalization policy
+
+1. No theorem is described as verified until the pinned Lean toolchain builds it.
+2. No solver output or ML prediction is itself a proof of feasibility.
+3. Every theorem must state its assumptions and scope explicitly.
+4. The mathematical controller and runtime evidence verifier remain independently testable.
+5. The dependency graph and toolchain are version-controlled.
+
+## Build
+
+Install Lean using the repository's `lean-toolchain`, then run:
+
+```bash
+lake update
+lake exe cache get
+lake build
+```
+
+Commit `lake-manifest.json` after dependency resolution so local builds and CI use the same dependency graph.
+
+## Initial milestone
+
+The initial commit establishes the repository boundary, pinned Lean/Mathlib configuration, core verdict vocabulary, and CI build workflow. The certification mathematics is added and compiler-checked incrementally. This repository does not yet claim a completed partition-tree or refinement proof.
