@@ -147,7 +147,7 @@ structure PreStampRecord where
   verdict : Verdict
   artifactStatus : ArtifactStatus
   eligibleForRetrain : Bool
-  reasonCodes : List String
+  reasonCodes : Option (List String)
   manifestSha256 : Option String
   deriving Repr
 
@@ -156,14 +156,15 @@ structure PreStampRecord where
     Mode-specific artifact policy resolves the source contract's overlap:
     SHADOW rows are always SHADOW_ONLY; in certified_pilot, ABSTAIN/FAIL rows
     are DRAFT_UNVERIFIED. Their verdicts still route to triage in either mode.
-    reasonCodes is a required field at the serialization boundary; an empty
-    list is valid when there are no diagnostic codes. -/
+    reasonCodes is required as a field; an empty list is valid when there are no
+    diagnostic codes. -/
 def preStampValid (r : PreStampRecord) : Bool :=
   r.runId.isSome && r.runId != some "" &&
   r.templateId.isSome && r.templateId != some "" &&
   r.templateVersion.isSome && r.templateVersion != some "" &&
   r.presetId.isSome && r.presetId != some "" &&
   r.manifestSha256.isSome && r.manifestSha256 != some "" &&
+  r.reasonCodes.isSome &&
   (if r.runMode == .shadow then
     r.artifactStatus == .shadowOnly
    else if r.verdict == .abstain || r.verdict == .fail then
