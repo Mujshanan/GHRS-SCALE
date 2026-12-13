@@ -78,7 +78,7 @@ theorem root_subset_coveredByLeaves
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxLeft | hxRight
+      rcases (show x ∈ L ∨ x ∈ R by simpa using hxUnion) with hxLeft | hxRight
       · exact Or.inl (ihLeft x hxLeft)
       · exact Or.inr (ihRight x hxRight)
 
@@ -119,7 +119,7 @@ theorem PartitionTree.allPass_sound
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxLeft | hxRight
+      rcases (show x ∈ L ∨ x ∈ R by simpa using hxUnion) with hxLeft | hxRight
       · exact ihLeft h.1 x hxLeft i
       · exact ihRight h.2 x hxRight i
 
@@ -181,7 +181,7 @@ theorem PartitionTree.uniformFailure_sound
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxL | hxR
+      rcases (show x ∈ L ∨ x ∈ R by simpa using hxUnion) with hxL | hxR
       · exact ihLeft i hLeft x hxL
       · exact ihRight i hRight x hxR
 
@@ -203,7 +203,8 @@ theorem PartitionTree.rootVerdict_pass_sound
   | true =>
       exact tree.allPass_sound hpass
   | false =>
-      simp [rootVerdict, hpass] at h
+      cases hsome : tree.uniformFailure.isSome <;>
+        simp [rootVerdict, hpass, hsome] at h
 
 theorem PartitionTree.rootVerdict_fail_sound
     {X : Type u} {ι : Type v} [DecidableEq ι]
