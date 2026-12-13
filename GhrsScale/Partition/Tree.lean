@@ -1,11 +1,12 @@
+import GhrsScale.Core.Disposition
+import GhrsScale.Core.Verdict
+
 /- 
   Proof-carrying partition trees.
 
   Each split records child containment and exact parent coverage. Terminal
   leaves retain their disposition, including unresolved states.
 -/
-import GhrsScale.Core.Disposition
-import GhrsScale.Core.Verdict
 
 universe u
 
