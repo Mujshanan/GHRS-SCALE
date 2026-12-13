@@ -31,31 +31,38 @@ def aggregateDispositions (ds : List Disposition) : Verdict :=
 
 @[simp] theorem aggregateDispositions_empty :
     aggregateDispositions [] = .pass := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 @[simp] theorem aggregateDispositions_single_pass :
     aggregateDispositions [.certifiedPass] = .pass := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 @[simp] theorem aggregateDispositions_single_fail :
     aggregateDispositions [.certifiedFail] = .fail := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 @[simp] theorem aggregateDispositions_single_pending :
     aggregateDispositions [.pending] = .abstain := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 @[simp] theorem aggregateDispositions_single_unresolved :
     aggregateDispositions [.unresolved] = .abstain := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 @[simp] theorem aggregateDispositions_pending_head (ds : List Disposition) :
     aggregateDispositions (.pending :: ds) = .abstain := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 @[simp] theorem aggregateDispositions_unresolved_head
     (ds : List Disposition) :
     aggregateDispositions (.unresolved :: ds) = .abstain := by
-  simp [aggregateDispositions, Disposition.requiresAbstention, Disposition.isCertifiedFailure]
+  simp [aggregateDispositions, Disposition.requiresAbstention,
+    Disposition.isCertifiedFailure]
 
 end GhrsScale
