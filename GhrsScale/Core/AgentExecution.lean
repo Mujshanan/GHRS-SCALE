@@ -151,18 +151,22 @@ structure PreStampRecord where
   manifestSha256 : Option String
   deriving Repr
 
-/-- Structural invariants required before a normal record can be stamped. -/
+/-- Structural invariants required before a normal record can be stamped.
+
+    Mode-specific artifact policy resolves the source contract's overlap:
+    SHADOW rows are always SHADOW_ONLY; in certified_pilot, ABSTAIN/FAIL rows
+    are DRAFT_UNVERIFIED. Their verdicts still route to triage in either mode.
+    reasonCodes is a required field at the serialization boundary; an empty
+    list is valid when there are no diagnostic codes. -/
 def preStampValid (r : PreStampRecord) : Bool :=
-  r.runId.isSome &&
-  r.templateId.isSome &&
-  r.templateVersion.isSome &&
-  r.presetId.isSome &&
-  r.manifestSha256.isSome &&
-  !r.reasonCodes.isEmpty &&
+  r.runId.isSome && r.runId != some "" &&
+  r.templateId.isSome && r.templateId != some "" &&
+  r.templateVersion.isSome && r.templateVersion != some "" &&
+  r.presetId.isSome && r.presetId != some "" &&
+  r.manifestSha256.isSome && r.manifestSha256 != some "" &&
   (if r.runMode == .shadow then
     r.artifactStatus == .shadowOnly
-   else true) &&
-  (if r.verdict == .abstain || r.verdict == .fail then
+   else if r.verdict == .abstain || r.verdict == .fail then
     r.artifactStatus == .draftUnverified
    else true) &&
   (if r.artifactStatus == .certified then
@@ -212,6 +216,12 @@ def stampArtifactStatus (mode : RunMode) (verdict : Verdict)
 
 @[simp] theorem shadow_is_never_certified (v : Verdict) (approved : Bool) :
     stampArtifactStatus .shadow v approved = .shadowOnly := rfl
+
+@[simp] theorem shadow_fail_remains_shadow_only (approved : Bool) :
+    stampArtifactStatus .shadow .fail approved = .shadowOnly := rfl
+
+@[simp] theorem pilot_nonpass_is_draft (approved : Bool) :
+    stampArtifactStatus .certifiedPilot .fail approved = .draftUnverified := rfl
 
 @[simp] theorem nonpass_is_never_certified (mode : RunMode)
     (approved : Bool) :
