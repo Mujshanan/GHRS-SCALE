@@ -83,3 +83,15 @@ The runtime contract is fail-closed:
 
 The Lean model checks policy structure. CAL must still validate actual SHA-256
 digests, evidence bindings, authentication, and persistence at runtime.
+
+
+### Mode/status precedence
+
+The source contract states both that every SHADOW row is `SHADOW_ONLY` and
+that ABSTAIN/FAIL rows are `DRAFT_UNVERIFIED`. Those statements conflict if
+`artifact_status` is a single-valued field. The implementation gives the
+mode-specific rule precedence: SHADOW rows remain `SHADOW_ONLY`; in
+`certified_pilot`, ABSTAIN/FAIL rows are `DRAFT_UNVERIFIED`. Verdicts and
+reason codes still route SHADOW ABSTAIN/FAIL rows to triage. A separate review
+disposition can be added to the runtime record if the pilot requires both
+statuses to be visible simultaneously.
