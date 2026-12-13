@@ -61,3 +61,25 @@ Commit `lake-manifest.json` after dependency resolution so local builds and CI u
 ## Initial milestone
 
 The initial commit establishes the repository boundary, pinned Lean/Mathlib configuration, core verdict vocabulary, and CI build workflow. The certification mathematics is added and compiler-checked incrementally. This repository does not yet claim a completed partition-tree or refinement proof.
+
+
+## Agent execution contract v1
+
+`GhrsScale.Core.AgentExecution` formalizes the role allow-list, retry cap,
+resource-budget exhaustion, pre-stamp invariants, artifact-status policy, and
+retraining isolation.
+
+The runtime contract is fail-closed:
+
+- exhausted split/probe/local budgets yield `ABSTAIN`;
+- only transient I/O, runner timeout, or malformed proposer output may be
+  retried, at most once and only while budget remains;
+- deterministic engineering errors and terminal `ABSTAIN`/`FAIL` are not retried;
+- invalid pre-stamp records are quarantined as `ABSTAIN` and
+  `DRAFT_UNVERIFIED`;
+- `ABSTAIN` and `FAIL` are never retraining eligible;
+- `CERTIFIED` is limited to approved-template `PASS` in
+  `certified_pilot`; EoR approval remains separate.
+
+The Lean model checks policy structure. CAL must still validate actual SHA-256
+digests, evidence bindings, authentication, and persistence at runtime.
