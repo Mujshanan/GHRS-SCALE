@@ -53,7 +53,7 @@ theorem coveredByLeaves_subset_root
   | unresolvedLeaf =>
       intro x hx
       exact hx
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       rcases hx with hxLeft | hxRight
       · exact leftSubset (ihLeft x hxLeft)
@@ -73,7 +73,7 @@ theorem root_subset_coveredByLeaves
   | unresolvedLeaf =>
       intro x hx
       exact hx
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
@@ -113,7 +113,7 @@ theorem PartitionTree.allPass_sound
       simp [allPass] at h
   | unresolvedLeaf =>
       simp [allPass] at h
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       simp [allPass] at h
       intro x hx i
       have hxUnion : x ∈ L ∪ R := by
@@ -173,7 +173,7 @@ theorem PartitionTree.uniformFailure_sound
   | unresolvedLeaf =>
       intro i h
       simp [uniformFailure] at h
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro i h
       have hChildren := combineFailure_eq_some h
       rcases hChildren with ⟨hLeft, hRight⟩
@@ -199,10 +199,11 @@ theorem PartitionTree.rootVerdict_pass_sound
     (tree : PartitionTree Constraint B)
     (h : tree.rootVerdict = .pass) :
     ∀ x, x ∈ B → ∀ i, Constraint i x := by
-  have hall : tree.allPass = true := by
-    simp [rootVerdict] at h
-    exact h
-  exact tree.allPass_sound hall
+  cases hpass : tree.allPass with
+  | true =>
+      exact tree.allPass_sound hpass
+  | false =>
+      simp [rootVerdict, hpass] at h
 
 theorem PartitionTree.rootVerdict_fail_sound
     {X : Type u} {ι : Type v} [DecidableEq ι]
@@ -211,11 +212,13 @@ theorem PartitionTree.rootVerdict_fail_sound
     (h : tree.rootVerdict = .fail) :
     ∃ i, ∀ x, x ∈ B → ¬ Constraint i x := by
   have hnotPass : tree.allPass = false := by
-    simp [rootVerdict] at h
-    exact h.1
+    cases hpass : tree.allPass with
+    | false => rfl
+    | true => simp [rootVerdict, hpass] at h
   have hsome : tree.uniformFailure.isSome = true := by
-    simp [rootVerdict, hnotPass] at h
-    exact h.1
+    cases hfailure : tree.uniformFailure.isSome with
+    | true => rfl
+    | false => simp [rootVerdict, hnotPass, hfailure] at h
   obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp hsome
   exact ⟨i, tree.uniformFailure_sound i hi⟩
 
