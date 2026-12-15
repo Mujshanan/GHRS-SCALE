@@ -3,19 +3,19 @@ Provisional W18x50-labelled beam gate benchmark.
 
 This module is a controller-level synthetic fixture. Utilization values are
 dimensionless test inputs, not values computed from the W18x50 section, OpenSees,
-or an AISC design check. The fixture deliberately tests the three verdict
-paths and the fail-closed treatment of an unresolved interval.
--/ 
+or an AISC design check. The fixture tests PASS, FAIL, ABSTAIN, interval overlap,
+mixed partitions, resource exhaustion, retry policy, and a deterministic sweep.
+-/
 import GhrsScale.Core.Verdict
+import GhrsScale.Core.AgentExecution
 import GhrsScale.Enclosures.Interval
 import GhrsScale.Partition.Tree
 
 namespace GhrsScale.Benchmarks.ProvisionalWBeam
 
-/-- A single synthetic beam configuration. -/
 abbrev BeamCase := Unit
 
-/-- Synthetic utilization values used only to exercise the gate. -/
+/-- Synthetic point utilization values used only to exercise the gate. -/
 def safeUtilization (_ : BeamCase) : ℝ := (4 : ℝ) / 5
 def failingUtilization (_ : BeamCase) : ℝ := (21 : ℝ) / 20
 
@@ -41,13 +41,13 @@ def failingEnclosure : ScalarEnclosure SafeRegion failingUtilization where
     intro x hx
     simp [failingUtilization]
 
-/-- A sound whole-region PASS leaf for the 0.80 synthetic utilization. -/
+/-- Sound whole-region PASS leaf for the 0.80 synthetic utilization. -/
 def safeTree : PartitionTree UtilizationConstraint SafeRegion :=
   .passLeaf (by
     intro x hx i
     simp [UtilizationConstraint, safeUtilization])
 
-/-- A sound whole-region FAIL leaf for the 1.05 synthetic utilization. -/
+/-- Sound whole-region FAIL leaf for the 1.05 synthetic utilization. -/
 def failingTree : PartitionTree
     (fun (_ : Unit) (x : BeamCase) => failingUtilization x ≤ 1)
     SafeRegion :=
@@ -55,13 +55,31 @@ def failingTree : PartitionTree
     intro x hx
     norm_num [failingUtilization])
 
+/-- A continuous synthetic utilization interval spanning the limit. -/
+def uncertainRegion : Set ℝ := Set.Icc 0 1
+def uncertainUtilization (x : ℝ) : ℝ := (95 : ℝ) / 100 + (10 : ℝ) / 100 * x
+
+def uncertainEnclosure :
+    ScalarEnclosure uncertainRegion uncertainUtilization where
+  lower := (95 : ℝ) / 100
+  upper := (105 : ℝ) / 100
+  ordered := by norm_num
+  sound := by
+    intro x hx
+    constructor <;> dsimp [uncertainUtilization] <;> constructor <;>
+      norm_num at hx ⊢ <;> nlinarith
+
+def uncertainTree : PartitionTree
+    (fun (_ : Unit) (x : ℝ) => uncertainUtilization x ≤ 1)
+    uncertainRegion :=
+  .unresolvedLeaf
+
 /-- Unknown interval evidence is represented as unresolved, never PASS. -/
 def unresolvedTree :
     PartitionTree UtilizationConstraint SafeRegion :=
   .unresolvedLeaf
 
-/-- A mixed partition with one PASS region and one unresolved empty region.
-    The unresolved leaf is retained; it cannot be silently discarded. -/
+/-- Mixed PASS/unresolved partition; unresolved coverage is retained. -/
 def mixedTree : PartitionTree UtilizationConstraint SafeRegion :=
   .split
     (by intro x hx; exact hx)
@@ -79,6 +97,9 @@ example : ∀ x, x ∈ SafeRegion → safeUtilization x ≤ 1 :=
 example : ∀ x, x ∈ SafeRegion → 1 < failingUtilization x :=
   failingEnclosure.lower_above_threshold (by norm_num [failingEnclosure])
 
+example : uncertainEnclosure.lower ≤ 1 ∧ 1 ≤ uncertainEnclosure.upper := by
+  norm_num [uncertainEnclosure]
+
 example : safeTree.rootVerdict = .pass := by
   simp [PartitionTree.rootVerdict, safeTree, PartitionTree.allPass]
 
@@ -86,6 +107,10 @@ example : failingTree.rootVerdict = .fail := by
   simp [PartitionTree.rootVerdict, failingTree,
     PartitionTree.allPass, PartitionTree.uniformFailure,
     combineFailure]
+
+example : uncertainTree.rootVerdict = .abstain := by
+  simp [PartitionTree.rootVerdict, uncertainTree,
+    PartitionTree.allPass, PartitionTree.uniformFailure]
 
 example : unresolvedTree.rootVerdict = .abstain := by
   simp [PartitionTree.rootVerdict, unresolvedTree,
@@ -96,22 +121,16 @@ example : mixedTree.rootVerdict = .abstain := by
     PartitionTree.allPass, PartitionTree.uniformFailure,
     combineFailure]
 
-/-- Point-valued synthetic sweep classifier. This is not an interval solver. -/
+/-- Point-valued synthetic sweep classifier; not an interval solver. -/
 def pointVerdict (utilization : ℝ) : Verdict :=
   if utilization ≤ 1 then .pass else .fail
 
-example : pointVerdict ((80 : ℝ) / 100) = .pass := by
-  norm_num [pointVerdict]
-example : pointVerdict ((95 : ℝ) / 100) = .pass := by
-  norm_num [pointVerdict]
-example : pointVerdict 1 = .pass := by
-  norm_num [pointVerdict]
-example : pointVerdict ((101 : ℝ) / 100) = .fail := by
-  norm_num [pointVerdict]
-example : pointVerdict ((105 : ℝ) / 100) = .fail := by
-  norm_num [pointVerdict]
-example : pointVerdict ((120 : ℝ) / 100) = .fail := by
-  norm_num [pointVerdict]
+example : pointVerdict ((80 : ℝ) / 100) = .pass := by norm_num [pointVerdict]
+example : pointVerdict ((95 : ℝ) / 100) = .pass := by norm_num [pointVerdict]
+example : pointVerdict 1 = .pass := by norm_num [pointVerdict]
+example : pointVerdict ((101 : ℝ) / 100) = .fail := by norm_num [pointVerdict]
+example : pointVerdict ((105 : ℝ) / 100) = .fail := by norm_num [pointVerdict]
+example : pointVerdict ((120 : ℝ) / 100) = .fail := by norm_num [pointVerdict]
 
 /-- Twelve deterministic normalized-utilization cases for regression. -/
 def syntheticSweep : List Verdict :=
@@ -133,5 +152,25 @@ example : syntheticSweep =
     [.pass, .pass, .pass, .pass, .pass, .pass,
      .fail, .fail, .fail, .fail, .fail, .fail] := by
   norm_num [syntheticSweep, pointVerdict]
+
+/-- Deterministic controller stress checks for retry and resource limits. -/
+example : retryAllowed 5 0 true .transientIO = true := by
+  norm_num [retryAllowed, effectiveRetryLimit]
+example : retryAllowed 5 1 true .transientIO = false := by
+  norm_num [retryAllowed, effectiveRetryLimit]
+example : retryAllowed 5 0 true .deterministicEngineeringError = false := by
+  rfl
+
+def exhaustedSplitBudget : ExecutionBudget :=
+  { splitsUsed := 4, maxSplits := 4
+    probesUsed := 0, maxProbes := 8
+    localUsed := 0, maxLocal := 8 }
+
+example : budgetVerdict exhaustedSplitBudget = some .abstain := by
+  simp [budgetVerdict, ExecutionBudget.exhausted, exhaustedSplitBudget]
+
+example : roleAllows .proposer .writeManifest = false := by rfl
+example : retrainingEligible .abstain true = false := by rfl
+example : stampArtifactStatus .certifiedPilot .fail true = .draftUnverified := by rfl
 
 end GhrsScale.Benchmarks.ProvisionalWBeam
