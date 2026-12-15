@@ -66,8 +66,8 @@ def uncertainEnclosure :
   ordered := by norm_num
   sound := by
     intro x hx
-    constructor <;> dsimp [uncertainUtilization] <;> constructor <;>
-      norm_num at hx ⊢ <;> nlinarith
+    constructor <;> dsimp [uncertainUtilization] <;>
+      nlinarith [hx.1, hx.2]
 
 def uncertainTree : PartitionTree
     (fun (_ : Unit) (x : ℝ) => uncertainUtilization x ≤ 1)
