@@ -9,9 +9,9 @@ GHRS-SCALE owns the mathematical controller specification:
 - `PASS`, `FAIL`, and `ABSTAIN` verdict semantics;
 - sound enclosure contracts over continuous design regions;
 - proof-carrying partition trees and exact domain coverage;
-- fail-first refinement and finite resource budgets;
+- fail-first refinement policy and finite resource budgets;
 - sound aggregation of terminal dispositions;
-- abstract execution traces and refinement invariants.
+- agent role, retry, pre-stamp, and artifact-state contracts.
 
 It does not own engineering solvers, evidence lifecycle management, or application orchestration.
 
@@ -38,9 +38,29 @@ CAL must independently validate evidence produced under GHRS-SCALE contracts. It
 
 The verdict precedence is `ABSTAIN > FAIL > PASS`. This is reporting precedence, not a statement that ABSTAIN means the design is unsafe.
 
+## Provisional W-beam gate benchmark
+
+`GhrsScale/Benchmarks/ProvisionalWBeam.lean` is a compiler-checked controller fixture named for the W18x50-labelled Tessera example. It deliberately uses dimensionless synthetic utilization inputs:
+
+| Fixture | Synthetic utilization | Expected gate result |
+|---|---:|---|
+| Safe point | 0.80 | PASS |
+| Failing point | 1.05 | FAIL |
+| Unresolved / mixed region | interval overlaps 1.00 | ABSTAIN |
+
+The Lean examples prove the enclosure implications and the PASS/FAIL/ABSTAIN behavior of proof-carrying partition trees, including retention of an unresolved leaf. A 12-point deterministic utilization sweep checks six PASS and six FAIL point classifications.
+
+**These are formal controller regression fixtures, not beam-analysis results.** They do not calculate W18x50 section properties, run OpenSeesPy, evaluate AISC F2, model lateral restraint, or compare against experimental beam data. The provisional label does not imply that the section properties have been verified against a hash-pinned AISC Shapes Database.
+
+## Agent execution contract
+
+`GhrsScale/Core/AgentExecution.lean` formalizes role allow-lists, a maximum of one eligible retry, resource-budget exhaustion to ABSTAIN, pre-stamp record requirements, artifact-state restrictions, and retraining isolation.
+
+The Lean model does not perform SHA-256 verification, authentication, evidence persistence, or runtime enforcement. Those remain CAL/runtime responsibilities. EoR approval remains a separate professional decision.
+
 ## Formalization policy
 
-1. No theorem is described as verified until the pinned Lean toolchain builds it.
+1. No theorem is described as verified until the pinned Lean toolchain builds it in CI.
 2. No solver output or ML prediction is itself a proof of feasibility.
 3. Every theorem must state its assumptions and scope explicitly.
 4. The mathematical controller and runtime evidence verifier remain independently testable.
@@ -51,13 +71,12 @@ The verdict precedence is `ABSTAIN > FAIL > PASS`. This is reporting precedence,
 Install Lean using the repository's `lean-toolchain`, then run:
 
 ```bash
-lake update
 lake exe cache get
 lake build
 ```
 
-Commit `lake-manifest.json` after dependency resolution so local builds and CI use the same dependency graph.
+The repository pins Lean 4.36.0 and the Mathlib dependency graph in `lake-manifest.json`.
 
-## Initial milestone
+## Current validation boundary
 
-The initial commit establishes the repository boundary, pinned Lean/Mathlib configuration, core verdict vocabulary, and CI build workflow. The certification mathematics is added and compiler-checked incrementally. This repository does not yet claim a completed partition-tree or refinement proof.
+A successful Lean build establishes that the formal definitions and proof terms compile. It does not establish numerical accuracy, physical model validity, solver correctness, empirical false-PASS rates, or engineering approval. Those require an executed adapter benchmark with independently computed reference results and evidence recorded by CAL.
