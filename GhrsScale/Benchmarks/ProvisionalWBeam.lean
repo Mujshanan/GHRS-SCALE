@@ -1,3 +1,8 @@
+import GhrsScale.Core.Verdict
+import GhrsScale.Core.AgentExecution
+import GhrsScale.Enclosures.Interval
+import GhrsScale.Partition.Tree
+
 /-!
 Provisional W18x50-labelled beam gate benchmark.
 
@@ -6,10 +11,6 @@ dimensionless test inputs, not values computed from the W18x50 section, OpenSees
 or an AISC design check. The fixture tests PASS, FAIL, ABSTAIN, interval overlap,
 mixed partitions, resource exhaustion, retry policy, and a deterministic sweep.
 -/
-import GhrsScale.Core.Verdict
-import GhrsScale.Core.AgentExecution
-import GhrsScale.Enclosures.Interval
-import GhrsScale.Partition.Tree
 
 namespace GhrsScale.Benchmarks.ProvisionalWBeam
 
