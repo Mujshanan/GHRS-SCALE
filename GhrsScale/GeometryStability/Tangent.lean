@@ -23,8 +23,8 @@ namespace GhrsScale.GeometryStability
 
 variable {P V W : Type*}
 variable [PseudoMetricSpace P]
-variable [NormedAddCommGroup V] [NormedSpace ℝ V]
-variable [NormedAddCommGroup W] [NormedSpace ℝ W]
+variable [NormedAddCommGroup V]
+variable [NormedAddCommGroup W]
 
 /-- The quadratic form associated with a parameter-dependent tangent model. -/
 abbrev TangentForm (P V : Type*) := P → V → ℝ
@@ -111,5 +111,26 @@ theorem lower_lipschitz_injective
   have hbound := hF x y
   rw [hxy, sub_self, norm_zero] at hbound
   exact (not_lt_of_ge hbound) hpositive
+
+
+/-! ## Concrete regression checks -/
+
+/-- Identity observation has inverse stability constant one. -/
+example (x y : ℝ) :
+    ‖x - y‖ ≤ ‖(fun z : ℝ => z) x - (fun z : ℝ => z) y‖ / 1 := by
+  exact inverse_reconstruction_error
+    (F := fun z : ℝ => z) (β := 1)
+    (by
+      intro a b
+      simp [LowerLipschitz])
+    (by norm_num) x y
+
+/-- The same lower-Lipschitz certificate forces the identity map to be injective. -/
+example : Function.Injective (fun x : ℝ => x) := by
+  apply lower_lipschitz_injective
+    (F := fun x : ℝ => x) (β := 1)
+  · intro x y
+    simp [LowerLipschitz]
+  · norm_num
 
 end GhrsScale.GeometryStability
