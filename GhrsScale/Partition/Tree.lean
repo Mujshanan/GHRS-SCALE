@@ -200,7 +200,8 @@ theorem PartitionTree.rootVerdict_pass_sound
     ∀ x, x ∈ B → ∀ i, Constraint i x := by
   cases hall : tree.allPass with
   | false =>
-      simp [rootVerdict, hall] at h
+      by_cases hsome : tree.uniformFailure.isSome = true <;>
+        simp [rootVerdict, hall, hsome] at h
   | true =>
       exact tree.allPass_sound hall
 
