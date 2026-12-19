@@ -231,8 +231,12 @@ theorem PartitionTree.rootVerdict_pass_iff
     {Constraint : ι → X → Prop} {B : Set X}
     (tree : PartitionTree Constraint B) :
     tree.rootVerdict = .pass ↔ tree.allPass = true := by
-  cases hall : tree.allPass <;>
-    simp [rootVerdict, hall]
+  cases hall : tree.allPass with
+  | false =>
+      cases hsome : tree.uniformFailure.isSome <;>
+        simp [rootVerdict, hall, hsome]
+  | true =>
+      simp [rootVerdict, hall]
 
 /-- FAIL is returned exactly when no global PASS exists and a uniform
     constraint-failure certificate is available. -/
