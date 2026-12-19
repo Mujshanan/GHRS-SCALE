@@ -16,4 +16,14 @@ jobs:
       - name: Build all Lean targets
         run: lake build
       - name: Audit partition-tree theorem axioms
-        run: lake env lean GhrsScale/Partition/TreeAxiomAudit.lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          audit_output="$(lake env lean GhrsScale/Partition/TreeAxiomAudit.lean 2>&1)"
+          printf '%s\n' "$audit_output"
+          unexpected="$(printf '%s\n' "$audit_output" | grep 'depends on axioms:' | grep -vF 'depends on axioms: [propext]' || true)"
+          if [[ -n "$unexpected" ]]; then
+            echo "::error::Unexpected axiom dependency in partition-tree theorem audit"
+            printf '%s\n' "$unexpected"
+            exit 1
+          fi
