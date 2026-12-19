@@ -1,3 +1,5 @@
+import GhrsScale.Core.Verdict
+
 /-!
 Proof-carrying partition trees.
 
@@ -5,7 +7,14 @@ A PASS leaf proves every required constraint throughout its region. A FAIL
 leaf names one fixed constraint and proves that it is violated throughout
 that entire region. An unresolved leaf carries no verdict evidence.
 -/
-import GhrsScale.Core.Verdict
+
+/-!
+Proof-carrying partition trees.
+
+A PASS leaf proves every required constraint throughout its region. A FAIL
+leaf names one fixed constraint and proves that it is violated throughout
+that entire region. An unresolved leaf carries no verdict evidence.
+-/
 
 namespace GhrsScale
 
