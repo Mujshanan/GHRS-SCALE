@@ -17,8 +17,8 @@ namespace GhrsScale.Benchmarks.ProvisionalWBeam
 abbrev BeamCase := Unit
 
 /-- Synthetic point utilization values used only to exercise the gate. -/
-def safeUtilization (_ : BeamCase) : ℝ := (4 : ℝ) / 5
-def failingUtilization (_ : BeamCase) : ℝ := (21 : ℝ) / 20
+noncomputable def safeUtilization (_ : BeamCase) : ℝ := (4 : ℝ) / 5
+noncomputable def failingUtilization (_ : BeamCase) : ℝ := (21 : ℝ) / 20
 
 /-- The normalized gate: utilization must not exceed one. -/
 def UtilizationConstraint (_ : Unit) (x : BeamCase) : Prop :=
@@ -26,7 +26,7 @@ def UtilizationConstraint (_ : Unit) (x : BeamCase) : Prop :=
 
 def SafeRegion : Set BeamCase := Set.univ
 
-def safeEnclosure : ScalarEnclosure SafeRegion safeUtilization where
+noncomputable def safeEnclosure : ScalarEnclosure SafeRegion safeUtilization where
   lower := (4 : ℝ) / 5
   upper := (4 : ℝ) / 5
   ordered := le_rfl
@@ -34,7 +34,7 @@ def safeEnclosure : ScalarEnclosure SafeRegion safeUtilization where
     intro x hx
     simp [safeUtilization]
 
-def failingEnclosure : ScalarEnclosure SafeRegion failingUtilization where
+noncomputable def failingEnclosure : ScalarEnclosure SafeRegion failingUtilization where
   lower := (21 : ℝ) / 20
   upper := (21 : ℝ) / 20
   ordered := le_rfl
@@ -43,13 +43,13 @@ def failingEnclosure : ScalarEnclosure SafeRegion failingUtilization where
     simp [failingUtilization]
 
 /-- Sound whole-region PASS leaf for the 0.80 synthetic utilization. -/
-def safeTree : PartitionTree UtilizationConstraint SafeRegion :=
+noncomputable def safeTree : PartitionTree UtilizationConstraint SafeRegion :=
   .passLeaf (by
     intro x hx i
     norm_num [UtilizationConstraint, safeUtilization])
 
 /-- Sound whole-region FAIL leaf for the 1.05 synthetic utilization. -/
-def failingTree : PartitionTree
+noncomputable def failingTree : PartitionTree
     (fun (_ : Unit) (x : BeamCase) => failingUtilization x ≤ 1)
     SafeRegion :=
   .failLeaf () (by
@@ -58,9 +58,9 @@ def failingTree : PartitionTree
 
 /-- A continuous synthetic utilization interval spanning the limit. -/
 def uncertainRegion : Set ℝ := Set.Icc 0 1
-def uncertainUtilization (x : ℝ) : ℝ := (95 : ℝ) / 100 + (10 : ℝ) / 100 * x
+noncomputable def uncertainUtilization (x : ℝ) : ℝ := (95 : ℝ) / 100 + (10 : ℝ) / 100 * x
 
-def uncertainEnclosure :
+noncomputable def uncertainEnclosure :
     ScalarEnclosure uncertainRegion uncertainUtilization where
   lower := (95 : ℝ) / 100
   upper := (105 : ℝ) / 100
@@ -70,18 +70,18 @@ def uncertainEnclosure :
     constructor <;> dsimp [uncertainUtilization] <;>
       nlinarith [hx.1, hx.2]
 
-def uncertainTree : PartitionTree
+noncomputable def uncertainTree : PartitionTree
     (fun (_ : Unit) (x : ℝ) => uncertainUtilization x ≤ 1)
     uncertainRegion :=
   .unresolvedLeaf
 
 /-- Unknown interval evidence is represented as unresolved, never PASS. -/
-def unresolvedTree :
+noncomputable def unresolvedTree :
     PartitionTree UtilizationConstraint SafeRegion :=
   .unresolvedLeaf
 
 /-- Mixed PASS/unresolved partition; unresolved coverage is retained. -/
-def mixedTree : PartitionTree UtilizationConstraint SafeRegion :=
+noncomputable def mixedTree : PartitionTree UtilizationConstraint SafeRegion :=
   .split
     (by intro x hx; exact hx)
     (by intro x hx; exact False.elim (by simpa using hx))
@@ -124,7 +124,7 @@ example : mixedTree.rootVerdict = .abstain := by
     combineFailure]
 
 /-- Point-valued synthetic sweep classifier; not an interval solver. -/
-def pointVerdict (utilization : ℝ) : Verdict :=
+noncomputable def pointVerdict (utilization : ℝ) : Verdict :=
   if utilization ≤ 1 then .pass else .fail
 
 example : pointVerdict ((80 : ℝ) / 100) = .pass := by norm_num [pointVerdict]
@@ -135,7 +135,7 @@ example : pointVerdict ((105 : ℝ) / 100) = .fail := by norm_num [pointVerdict]
 example : pointVerdict ((120 : ℝ) / 100) = .fail := by norm_num [pointVerdict]
 
 /-- Twelve deterministic normalized-utilization cases for regression. -/
-def syntheticSweep : List Verdict :=
+noncomputable def syntheticSweep : List Verdict :=
   [ pointVerdict (80 / 100 : ℝ)
   , pointVerdict (85 / 100 : ℝ)
   , pointVerdict (90 / 100 : ℝ)
