@@ -234,6 +234,8 @@ theorem PartitionTree.rootVerdict_abstain_iff
     (tree : PartitionTree Constraint B) :
     tree.rootVerdict = .abstain ↔
       tree.allPass = false ∧ tree.uniformFailure.isSome = false := by
-  simp [rootVerdict]
+  cases hall : tree.allPass <;>
+    cases hsome : tree.uniformFailure.isSome <;>
+    simp [rootVerdict, hall, hsome]
 
 end GhrsScale
