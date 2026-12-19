@@ -226,6 +226,27 @@ theorem PartitionTree.rootVerdict_fail_sound
               exact ⟨i, tree.uniformFailure_sound i hu⟩
 
 
+/-- PASS is returned exactly when every terminal leaf carries PASS evidence. -/
+theorem PartitionTree.rootVerdict_pass_iff
+    {X : Type u} {ι : Type v} [DecidableEq ι]
+    {Constraint : ι → X → Prop} {B : Set X}
+    (tree : PartitionTree Constraint B) :
+    tree.rootVerdict = .pass ↔ tree.allPass = true := by
+  cases hall : tree.allPass <;>
+    simp [rootVerdict, hall]
+
+/-- FAIL is returned exactly when no global PASS exists and a uniform
+    constraint-failure certificate is available. -/
+theorem PartitionTree.rootVerdict_fail_iff
+    {X : Type u} {ι : Type v} [DecidableEq ι]
+    {Constraint : ι → X → Prop} {B : Set X}
+    (tree : PartitionTree Constraint B) :
+    tree.rootVerdict = .fail ↔
+      tree.allPass = false ∧ tree.uniformFailure.isSome = true := by
+  cases hall : tree.allPass <;>
+    cases hsome : tree.uniformFailure.isSome <;>
+    simp [rootVerdict, hall, hsome]
+
 /-- ABSTAIN is returned exactly when neither a global PASS nor a uniform
     global FAIL certificate is available. -/
 theorem PartitionTree.rootVerdict_abstain_iff
