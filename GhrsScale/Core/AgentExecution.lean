@@ -107,11 +107,9 @@ theorem retry_limit_never_exceeds_one
     (limit retries : Nat) (budget : Bool) (cause : RetryCause)
     (h : retryAllowed limit retries budget cause = true) :
     retries < 1 := by
-  unfold retryAllowed at h
-  have hOuter := Bool.and_eq_true.mp h
-  have hInner := Bool.and_eq_true.mp hOuter.2
+  simp only [retryAllowed, Bool.and_eq_true] at h
   have hltBool : decide (retries < effectiveRetryLimit limit) = true :=
-    hInner.1
+    h.1.2
   have hlt : retries < effectiveRetryLimit limit :=
     of_decide_eq_true hltBool
   unfold effectiveRetryLimit at hlt
