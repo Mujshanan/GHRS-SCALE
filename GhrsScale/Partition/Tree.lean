@@ -55,8 +55,8 @@ theorem coveredByLeaves_subset_root
   | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       rcases hx with hxLeft | hxRight
-      · exact leftSubset x (ihLeft x hxLeft)
-      · exact rightSubset x (ihRight x hxRight)
+      · exact leftSubset (ihLeft hxLeft)
+      · exact rightSubset (ihRight hxRight)
 
 theorem root_subset_coveredByLeaves
     {X : Type u} {ι : Type v} {Constraint : ι → X → Prop}
