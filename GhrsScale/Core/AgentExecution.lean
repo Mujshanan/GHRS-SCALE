@@ -90,23 +90,30 @@ def retryAllowed (configuredLimit retriesUsed : Nat)
 
 @[simp] theorem deterministic_error_never_retries
     (limit retries : Nat) (budget : Bool) :
-    retryAllowed limit retries budget .deterministicEngineeringError = false := rfl
+    retryAllowed limit retries budget .deterministicEngineeringError = false := by
+  simp [retryAllowed]
 
 @[simp] theorem abstain_never_retries
     (limit retries : Nat) (budget : Bool) :
-    retryAllowed limit retries budget .terminalAbstain = false := rfl
+    retryAllowed limit retries budget .terminalAbstain = false := by
+  simp [retryAllowed]
 
 @[simp] theorem fail_never_retries
     (limit retries : Nat) (budget : Bool) :
-    retryAllowed limit retries budget .terminalFail = false := rfl
+    retryAllowed limit retries budget .terminalFail = false := by
+  simp [retryAllowed]
 
 theorem retry_limit_never_exceeds_one
     (limit retries : Nat) (budget : Bool) (cause : RetryCause)
     (h : retryAllowed limit retries budget cause = true) :
     retries < 1 := by
-  simp only [retryAllowed, Bool.and_eq_true] at h
-  have hltBool : decide (retries < effectiveRetryLimit limit) = true := h.2.1
-  have hlt : retries < effectiveRetryLimit limit := of_decide_eq_true hltBool
+  unfold retryAllowed at h
+  have hOuter := Bool.and_eq_true.mp h
+  have hInner := Bool.and_eq_true.mp hOuter.2
+  have hltBool : decide (retries < effectiveRetryLimit limit) = true :=
+    hInner.1
+  have hlt : retries < effectiveRetryLimit limit :=
+    of_decide_eq_true hltBool
   unfold effectiveRetryLimit at hlt
   exact lt_of_lt_of_le hlt (Nat.min_le_right limit 1)
 
