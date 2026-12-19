@@ -198,10 +198,11 @@ theorem PartitionTree.rootVerdict_pass_sound
     (tree : PartitionTree Constraint B)
     (h : tree.rootVerdict = .pass) :
     ∀ x, x ∈ B → ∀ i, Constraint i x := by
-  have hall : tree.allPass = true := by
-    simp [rootVerdict] at h
-    exact h
-  exact tree.allPass_sound hall
+  cases hall : tree.allPass with
+  | false =>
+      simp [rootVerdict, hall] at h
+  | true =>
+      exact tree.allPass_sound hall
 
 theorem PartitionTree.rootVerdict_fail_sound
     {X : Type u} {ι : Type v} [DecidableEq ι]
@@ -209,13 +210,18 @@ theorem PartitionTree.rootVerdict_fail_sound
     (tree : PartitionTree Constraint B)
     (h : tree.rootVerdict = .fail) :
     ∃ i, ∀ x, x ∈ B → ¬ Constraint i x := by
-  have hnotPass : tree.allPass = false := by
-    simp [rootVerdict] at h
-    exact h.1
-  have hsome : tree.uniformFailure.isSome = true := by
-    simp [rootVerdict, hnotPass] at h
-    exact h.1
-  obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp hsome
-  exact ⟨i, tree.uniformFailure_sound i hi⟩
+  cases hall : tree.allPass with
+  | true =>
+      simp [rootVerdict, hall] at h
+  | false =>
+      cases hsome : tree.uniformFailure.isSome with
+      | false =>
+          simp [rootVerdict, hall, hsome] at h
+      | true =>
+          cases hu : tree.uniformFailure with
+          | none =>
+              simp [hu] at hsome
+          | some i =>
+              exact ⟨i, tree.uniformFailure_sound i hu⟩
 
 end GhrsScale
