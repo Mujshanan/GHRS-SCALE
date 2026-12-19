@@ -225,4 +225,15 @@ theorem PartitionTree.rootVerdict_fail_sound
           | some i =>
               exact ⟨i, tree.uniformFailure_sound i hu⟩
 
+
+/-- ABSTAIN is returned exactly when neither a global PASS nor a uniform
+    global FAIL certificate is available. -/
+theorem PartitionTree.rootVerdict_abstain_iff
+    {X : Type u} {ι : Type v} [DecidableEq ι]
+    {Constraint : ι → X → Prop} {B : Set X}
+    (tree : PartitionTree Constraint B) :
+    tree.rootVerdict = .abstain ↔
+      tree.allPass = false ∧ tree.uniformFailure.isSome = false := by
+  simp [rootVerdict]
+
 end GhrsScale
