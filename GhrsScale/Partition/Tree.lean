@@ -77,7 +77,7 @@ theorem root_subset_coveredByLeaves
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxLeft | hxRight
+      rcases (show x ∈ L ∨ x ∈ R by simpa only [Set.mem_union] using hxUnion) with hxLeft | hxRight
       · exact Or.inl (ihLeft x hxLeft)
       · exact Or.inr (ihRight x hxRight)
 
@@ -118,7 +118,7 @@ theorem PartitionTree.allPass_sound
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxLeft | hxRight
+      rcases (show x ∈ L ∨ x ∈ R by simpa only [Set.mem_union] using hxUnion) with hxLeft | hxRight
       · exact ihLeft h.1 x hxLeft i
       · exact ihRight h.2 x hxRight i
 
@@ -180,7 +180,7 @@ theorem PartitionTree.uniformFailure_sound
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxL | hxR
+      rcases (show x ∈ L ∨ x ∈ R by simpa only [Set.mem_union] using hxUnion) with hxL | hxR
       · exact ihLeft i hLeft x hxL
       · exact ihRight i hRight x hxR
 
