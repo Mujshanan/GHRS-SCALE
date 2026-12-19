@@ -46,7 +46,7 @@ def failingEnclosure : ScalarEnclosure SafeRegion failingUtilization where
 def safeTree : PartitionTree UtilizationConstraint SafeRegion :=
   .passLeaf (by
     intro x hx i
-    simp [UtilizationConstraint, safeUtilization])
+    norm_num [UtilizationConstraint, safeUtilization])
 
 /-- Sound whole-region FAIL leaf for the 1.05 synthetic utilization. -/
 def failingTree : PartitionTree
@@ -84,10 +84,11 @@ def unresolvedTree :
 def mixedTree : PartitionTree UtilizationConstraint SafeRegion :=
   .split
     (by intro x hx; exact hx)
-    (by intro x hx; exact False.elim hx)
+    (by intro x hx; exact False.elim (by simpa using hx))
     (by ext x; simp [SafeRegion])
     safeTree
-    .unresolvedLeaf
+    (show PartitionTree UtilizationConstraint (∅ : Set BeamCase) from
+      .unresolvedLeaf)
 
 example : safeEnclosure.upper ≤ 1 := by
   norm_num [safeEnclosure]
