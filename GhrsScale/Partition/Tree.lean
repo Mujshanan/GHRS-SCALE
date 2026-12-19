@@ -52,11 +52,11 @@ theorem coveredByLeaves_subset_root
   | unresolvedLeaf =>
       intro x hx
       exact hx
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       rcases hx with hxLeft | hxRight
-      · exact leftSubset (ihLeft x hxLeft)
-      · exact rightSubset (ihRight x hxRight)
+      · exact leftSubset x (ihLeft x hxLeft)
+      · exact rightSubset x (ihRight x hxRight)
 
 theorem root_subset_coveredByLeaves
     {X : Type u} {ι : Type v} {Constraint : ι → X → Prop}
@@ -72,7 +72,7 @@ theorem root_subset_coveredByLeaves
   | unresolvedLeaf =>
       intro x hx
       exact hx
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
@@ -112,7 +112,7 @@ theorem PartitionTree.allPass_sound
       simp [allPass] at h
   | unresolvedLeaf =>
       simp [allPass] at h
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       simp [allPass] at h
       intro x hx i
       have hxUnion : x ∈ L ∪ R := by
@@ -172,7 +172,7 @@ theorem PartitionTree.uniformFailure_sound
   | unresolvedLeaf =>
       intro i h
       simp [uniformFailure] at h
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro i h
       have hChildren := combineFailure_eq_some h
       rcases hChildren with ⟨hLeft, hRight⟩
