@@ -95,7 +95,7 @@ theorem inverse_reconstruction_error
     (x y : V) :
     ‖x - y‖ ≤ ‖F x - F y‖ / β := by
   apply (le_div_iff₀ hβ).2
-  exact hF x y
+  simpa [mul_comm] using hF x y
 
 /-- A positive lower-Lipschitz constant also implies injectivity. -/
 theorem lower_lipschitz_injective
@@ -104,12 +104,12 @@ theorem lower_lipschitz_injective
     (hβ : 0 < β) :
     Function.Injective F := by
   intro x y hxy
+  by_contra hne
+  have hnorm : 0 < ‖x - y‖ :=
+    norm_pos_iff.mpr (sub_ne_zero.mpr hne)
+  have hpositive : 0 < β * ‖x - y‖ := mul_pos hβ hnorm
   have hbound := hF x y
   rw [hxy, sub_self, norm_zero] at hbound
-  have hzero : ‖x - y‖ = 0 := by
-    have hnonneg : 0 ≤ β * ‖x - y‖ :=
-      mul_nonneg (le_of_lt hβ) (norm_nonneg _)
-    linarith
-  exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
+  exact (not_lt_of_ge hbound) hpositive
 
 end GhrsScale.GeometryStability
