@@ -1,3 +1,5 @@
+import GhrsScale.Core.Verdict
+
 /-!
 Proof-carrying partition trees.
 
@@ -5,7 +7,6 @@ A PASS leaf proves every required constraint throughout its region. A FAIL
 leaf names one fixed constraint and proves that it is violated throughout
 that entire region. An unresolved leaf carries no verdict evidence.
 -/
-import GhrsScale.Core.Verdict
 
 namespace GhrsScale
 
@@ -51,7 +52,7 @@ theorem coveredByLeaves_subset_root
   | unresolvedLeaf =>
       intro x hx
       exact hx
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       rcases hx with hxLeft | hxRight
       · exact leftSubset (ihLeft x hxLeft)
@@ -71,12 +72,12 @@ theorem root_subset_coveredByLeaves
   | unresolvedLeaf =>
       intro x hx
       exact hx
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro x hx
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxLeft | hxRight
+      rcases (show x ∈ L ∨ x ∈ R by simpa only [Set.mem_union] using hxUnion) with hxLeft | hxRight
       · exact Or.inl (ihLeft x hxLeft)
       · exact Or.inr (ihRight x hxRight)
 
@@ -111,13 +112,13 @@ theorem PartitionTree.allPass_sound
       simp [allPass] at h
   | unresolvedLeaf =>
       simp [allPass] at h
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       simp [allPass] at h
       intro x hx i
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxLeft | hxRight
+      rcases (show x ∈ L ∨ x ∈ R by simpa only [Set.mem_union] using hxUnion) with hxLeft | hxRight
       · exact ihLeft h.1 x hxLeft i
       · exact ihRight h.2 x hxRight i
 
@@ -171,7 +172,7 @@ theorem PartitionTree.uniformFailure_sound
   | unresolvedLeaf =>
       intro i h
       simp [uniformFailure] at h
-  | @split X ι Constraint B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
+  | @split B L R leftSubset rightSubset coverage left right ihLeft ihRight =>
       intro i h
       have hChildren := combineFailure_eq_some h
       rcases hChildren with ⟨hLeft, hRight⟩
@@ -179,7 +180,7 @@ theorem PartitionTree.uniformFailure_sound
       have hxUnion : x ∈ L ∪ R := by
         rw [← coverage]
         exact hx
-      rcases Set.mem_union.mp hxUnion with hxL | hxR
+      rcases (show x ∈ L ∨ x ∈ R by simpa only [Set.mem_union] using hxUnion) with hxL | hxR
       · exact ihLeft i hLeft x hxL
       · exact ihRight i hRight x hxR
 
@@ -197,10 +198,12 @@ theorem PartitionTree.rootVerdict_pass_sound
     (tree : PartitionTree Constraint B)
     (h : tree.rootVerdict = .pass) :
     ∀ x, x ∈ B → ∀ i, Constraint i x := by
-  have hall : tree.allPass = true := by
-    simp [rootVerdict] at h
-    exact h
-  exact tree.allPass_sound hall
+  cases hall : tree.allPass with
+  | false =>
+      by_cases hsome : tree.uniformFailure.isSome = true <;>
+        simp [rootVerdict, hall, hsome] at h
+  | true =>
+      exact tree.allPass_sound hall
 
 theorem PartitionTree.rootVerdict_fail_sound
     {X : Type u} {ι : Type v} [DecidableEq ι]
@@ -208,13 +211,61 @@ theorem PartitionTree.rootVerdict_fail_sound
     (tree : PartitionTree Constraint B)
     (h : tree.rootVerdict = .fail) :
     ∃ i, ∀ x, x ∈ B → ¬ Constraint i x := by
-  have hnotPass : tree.allPass = false := by
-    simp [rootVerdict] at h
-    exact h.1
-  have hsome : tree.uniformFailure.isSome = true := by
-    simp [rootVerdict, hnotPass] at h
-    exact h.1
-  obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp hsome
-  exact ⟨i, tree.uniformFailure_sound i hi⟩
+  cases hall : tree.allPass with
+  | true =>
+      simp [rootVerdict, hall] at h
+  | false =>
+      cases hsome : tree.uniformFailure.isSome with
+      | false =>
+          simp [rootVerdict, hall, hsome] at h
+      | true =>
+          cases hu : tree.uniformFailure with
+          | none =>
+              simp [hu] at hsome
+          | some i =>
+              exact ⟨i, tree.uniformFailure_sound i hu⟩
+
+/-- PASS is returned exactly when every terminal leaf carries PASS evidence. -/
+theorem PartitionTree.rootVerdict_pass_iff
+    {X : Type u} {ι : Type v} [DecidableEq ι]
+    {Constraint : ι → X → Prop} {B : Set X}
+    (tree : PartitionTree Constraint B) :
+    tree.rootVerdict = .pass ↔ tree.allPass = true := by
+  cases hall : tree.allPass with
+  | false =>
+      cases hsome : tree.uniformFailure.isSome <;>
+        simp [rootVerdict, hall, hsome]
+  | true =>
+      simp [rootVerdict, hall]
+
+/-- FAIL is returned exactly when no global PASS exists and a uniform
+    constraint-failure certificate is available. -/
+theorem PartitionTree.rootVerdict_fail_iff
+    {X : Type u} {ι : Type v} [DecidableEq ι]
+    {Constraint : ι → X → Prop} {B : Set X}
+    (tree : PartitionTree Constraint B) :
+    tree.rootVerdict = .fail ↔
+      tree.allPass = false ∧ tree.uniformFailure.isSome = true := by
+  cases hall : tree.allPass <;>
+    cases hsome : tree.uniformFailure.isSome <;>
+    simp [rootVerdict, hall, hsome]
+
+/-- ABSTAIN is returned exactly when neither a global PASS nor a uniform
+    global FAIL certificate is available. -/
+theorem PartitionTree.rootVerdict_abstain_iff
+    {X : Type u} {ι : Type v} [DecidableEq ι]
+    {Constraint : ι → X → Prop} {B : Set X}
+    (tree : PartitionTree Constraint B) :
+    tree.rootVerdict = .abstain ↔
+      tree.allPass = false ∧ tree.uniformFailure.isSome = false := by
+  cases hall : tree.allPass with
+  | true =>
+      simp [rootVerdict, hall]
+  | false =>
+      cases hu : tree.uniformFailure with
+      | none =>
+          simp [rootVerdict, hall, hu]
+      | some i =>
+          simp [rootVerdict, hall, hu]
 
 end GhrsScale
