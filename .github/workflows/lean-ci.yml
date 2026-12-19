@@ -15,3 +15,5 @@ jobs:
           use-mathlib-cache: true
       - name: Build all Lean targets
         run: lake build
+      - name: Audit partition-tree theorem axioms
+        run: lake env lean GhrsScale/Partition/TreeAxiomAudit.lean
