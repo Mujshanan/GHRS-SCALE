@@ -225,7 +225,6 @@ theorem PartitionTree.rootVerdict_fail_sound
           | some i =>
               exact ⟨i, tree.uniformFailure_sound i hu⟩
 
-
 /-- PASS is returned exactly when every terminal leaf carries PASS evidence. -/
 theorem PartitionTree.rootVerdict_pass_iff
     {X : Type u} {ι : Type v} [DecidableEq ι]
@@ -255,8 +254,14 @@ theorem PartitionTree.rootVerdict_abstain_iff
     (tree : PartitionTree Constraint B) :
     tree.rootVerdict = .abstain ↔
       tree.allPass = false ∧ tree.uniformFailure.isSome = false := by
-  cases hall : tree.allPass <;>
-    cases hsome : tree.uniformFailure.isSome <;>
-    simp [rootVerdict, hall, hsome]
+  cases hall : tree.allPass with
+  | true =>
+      simp [rootVerdict, hall]
+  | false =>
+      cases hu : tree.uniformFailure with
+      | none =>
+          simp [rootVerdict, hall, hu]
+      | some i =>
+          simp [rootVerdict, hall, hu]
 
 end GhrsScale
